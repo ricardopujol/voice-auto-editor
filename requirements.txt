@@ -1,0 +1,6 @@
+faster-whisper
+PyMuPDF
+anthropic
+reapy-boost
+watchdog
+colorama
