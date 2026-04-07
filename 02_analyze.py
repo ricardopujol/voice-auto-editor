@@ -274,7 +274,7 @@ def call_claude(client: anthropic.Anthropic, user_message: str) -> dict:
     try:
         response = client.messages.create(
             model=MODEL,
-            max_tokens=4096,
+            max_tokens=8192,
             system=SYSTEM_PROMPT,
             tools=[TOOL_DEFINITION],
             tool_choice={"type": "tool", "name": "submit_analysis"},

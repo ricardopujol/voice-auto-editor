@@ -7,6 +7,7 @@ Monitors inbox/ for new audio files (.wav, .mp3, .flac) and runs:
   3. 03_reaper_apply.py <audio_path>     <analysis_path>
 """
 
+import socket
 import sys
 import time
 import datetime
@@ -60,12 +61,21 @@ def log(emoji: str, msg: str, color: str = "") -> None:
 # ---------------------------------------------------------------------------
 
 def is_reaper_running() -> bool:
-    """Check if REAPER process is running on Windows."""
+    """Check if REAPER process is running AND the web interface is responding on port 8080."""
     result = subprocess.run(
         ["tasklist", "/FI", "IMAGENAME eq reaper.exe"],
         capture_output=True, text=True
     )
-    return "reaper.exe" in result.stdout.lower()
+    if "reaper.exe" not in result.stdout.lower():
+        return False
+    # Process is running — also verify the web interface port is open.
+    # REAPER can be running with the web interface disabled, which would cause
+    # 03_reaper_apply.py to fail silently after the process check passes.
+    try:
+        with socket.create_connection(("localhost", 8080), timeout=1):
+            return True
+    except OSError:
+        return False
 
 
 # ---------------------------------------------------------------------------
@@ -149,7 +159,11 @@ def _run_pipeline_inner(audio_path: Path) -> None:
         print(RED + BOLD + "█                                                █")
         print(RED + BOLD + "█" * 50)
         print()
-        print(YELLOW + "Waiting for REAPER to open...")
+        print(YELLOW + "Waiting for REAPER to open on port 8080...")
+        print(YELLOW + "Make sure the web interface is enabled:")
+        print(YELLOW + "  REAPER → Preferences → Control/OSC/Web → Web browser interface")
+        print(YELLOW + "  Check 'Enable', set port to 8080, click OK.")
+        print()
         print(CYAN + "Press " + BOLD + "S" + RESET + CYAN + " then Enter to skip this file, or just open REAPER.")
         print()
 

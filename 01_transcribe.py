@@ -64,9 +64,9 @@ def validate_inputs(audio_path: Path, pdf_path: Path) -> None:
 
 
 def load_model() -> WhisperModel:
-    print("Loading faster-whisper model (large-v3, CUDA, float16)...")
+    print("Loading faster-whisper model (large-v3, CPU, int8)...")
     try:
-        model = WhisperModel("large-v3", device="cuda", compute_type="float16")
+        model = WhisperModel("large-v3", device="cpu", compute_type="int8")
     except Exception as exc:
         print(
             f"ERROR: Failed to load the Whisper model. "
