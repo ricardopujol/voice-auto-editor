@@ -32,7 +32,7 @@
 1. Open REAPER
 2. Open a terminal and run:
    ```
-   cd C:\Users\ricar\VibeCode\voice-auto-editor
+   cd voice-auto-editor
    python watcher.py
    ```
 3. Drop your audio file into the `inbox\` folder
